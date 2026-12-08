@@ -2569,7 +2569,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 /* Mi biblioteca · capa de la app real: guardado en el móvil, búsqueda de libros,
    escáner de ISBN, lectura de texto en fotos y copias de seguridad. */
 'use strict';
-var APP_VERSION = '2.3.0';
+var APP_VERSION = '2.3.1';
 var DATA_VERSION = 1;
 var STORE_KEY = 'mi-biblioteca';
 
@@ -3947,7 +3947,7 @@ class Component extends DCLogic {
       isStats: s.screen === 'stats',
       dYears: tabsY.map(([k, l]) => ({ l, sel: Y === k, fg: Y === k ? '#1A0E05' : th.tx, pick: () => this.setState({ dYear: k, info: null }) })),
       dYearN: tabsY.length, dYearX: Math.max(0, yi) * 100,
-      dTitle: isTot ? 'Todo tu historial' : 'Tu ' + Y, dSub: 'Toca cualquier cosa para ver más',
+      dTitle: isTot ? 'Todo tu historial' : 'Tu ' + Y, dSub: isTot ? 'Tu historia como lector' : 'Toca cualquier cosa para ver más',
       isCurYear: isCur, notCurYear: !isCur,
       yBig: readCount, yBigL: readCount === 1 ? 'libro terminado ' + yLabel : 'libros terminados ' + yLabel, ySub: pages.toLocaleString('es-ES') + ' páginas · ' + this.fmtMin(totalMin),
       goal, readCount: curRead, goalOff: 314.2 * (1 - Math.min(curRead / goal, 1)),
