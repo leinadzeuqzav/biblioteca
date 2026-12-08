@@ -1,13 +1,14 @@
 /* Mi biblioteca · service worker
    Cambia VERSION cada vez que subas una versión nueva de index.html. */
-const VERSION = 'v2.1.2';
+const VERSION = 'v2.1.3';
 const CORE = 'core-' + VERSION;
 const RUNTIME = 'runtime';
 const COVERS = 'covers';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CORE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' evita coger una copia vieja guardada por el navegador o por GitHub
+  e.waitUntil(caches.open(CORE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -24,19 +25,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(new Response('', { status: 404 }));
     return;
   }
-  // Búsquedas de libros: siempre a la red (no se guardan)
+  // Búsquedas de libros: siempre a la red
   if (url.hostname === 'openlibrary.org' || url.hostname === 'www.googleapis.com') return;
-
-  // Portadas de Google Books: primero la copia guardada
-  if (url.hostname === 'books.google.com' || url.hostname.endsWith('googleusercontent.com')) {
-    e.respondWith(caches.open(COVERS).then(async c => {
-      const hit = await c.match(req, { ignoreVary: true });
-      if (hit) return hit;
-      try { const r = await fetch(req); if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }
-      catch (err) { return new Response('', { status: 504 }); }
-    }));
-    return;
-  }
 
   // Tipografías y librerías (escáner, lector de texto): copia guardada y actualización en segundo plano
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'cdn.jsdelivr.net') {
@@ -48,14 +38,30 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // La propia app: funciona sin conexión y se actualiza en segundo plano
-  if (url.origin === self.location.origin) {
-    const isPage = req.mode === 'navigate';
+  if (url.origin !== self.location.origin) return;
+
+  // La app: primero la versión publicada (así las actualizaciones llegan al momento);
+  // sin conexión, o si la red tarda más de 4 s, la copia guardada.
+  if (req.mode === 'navigate') {
     e.respondWith(caches.open(CORE).then(async c => {
-      const key = isPage ? './index.html' : req;
-      const hit = await c.match(key, { ignoreSearch: isPage });
-      const net = fetch(req).then(r => { if (r && r.ok) c.put(key, r.clone()); return r; }).catch(() => hit || caches.match('./index.html'));
-      return hit || net;
+      const cached = () => c.match('./index.html');
+      try {
+        const r = await Promise.race([
+          fetch(req, { cache: 'no-store' }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('lenta')), 4000))
+        ]);
+        if (r && r.ok) { c.put('./index.html', r.clone()); return r; }
+        return (await cached()) || r;
+      } catch (err) {
+        return (await cached()) || Response.error();
+      }
     }));
+    return;
   }
+  // Iconos y manifest: copia guardada y actualización en segundo plano
+  e.respondWith(caches.open(CORE).then(async c => {
+    const hit = await c.match(req, { ignoreSearch: true });
+    const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
+    return hit || net;
+  }));
 });
