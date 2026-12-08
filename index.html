@@ -70,6 +70,10 @@ body{position:fixed;top:0;left:0;right:0;bottom:0;margin:0;overscroll-behavior:n
 @media all and (display-mode: standalone){html{min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 0px)))}}
 /* en móviles muy estrechos la app se escala para que todo quepa */
 #app{position:absolute;top:0;left:0;width:calc(100% / var(--app-z,1));height:calc(100% / var(--app-z,1));transform:scale(var(--app-z,1));transform-origin:0 0;overflow:hidden}
+/* las hojas nunca suben por encima de la barra de estado: si no caben, se desplazan por dentro */
+.fade:has(> .sheet){padding-top:calc(env(safe-area-inset-top, 0px) + 16px);box-sizing:border-box}
+.sheet{min-height:0;flex-shrink:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet>*{flex-shrink:0}
 html,body,*{touch-action:manipulation}
 *{-webkit-tap-highlight-color:transparent}
 button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -1491,7 +1495,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <!-- ================= FICHA ANTES DE AÑADIR ================= -->
 <sc-if value="{{draftOn}}" hint-placeholder-val="{{ false }}">
   <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: {{th.scrim}}; display: flex; flex-direction: column; justify-content: flex-end; z-index: 22">
-    <div class="sheet hs" role="dialog" aria-label="Revisar libro antes de añadirlo" style="height: calc(100% - max(38px, env(safe-area-inset-top, 0px))); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 14px 20px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+    <div class="sheet hs" role="dialog" aria-label="Revisar libro antes de añadirlo" style="height: calc(100% - env(safe-area-inset-top, 0px) - 16px); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 14px 20px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; justify-content: space-between; align-items: center">
         <button class="press" onClick="{{closeDraft}}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: {{th.s2}}; color: {{th.tx}}; font-size: 14px; font-weight: 700">Cancelar</button>
         <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 800">Revisa la ficha</span>
@@ -1609,7 +1613,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <sc-if value="{{bpOn}}" hint-placeholder-val="{{ false }}">
   <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: {{th.scrim}}; display: flex; flex-direction: column; justify-content: flex-end; z-index: 19">
     <button onClick="{{closeBp}}" aria-label="Cerrar" style="flex: 1; min-height: 50px; border: 0; background: transparent"></button>
-    <div class="sheet hs" role="dialog" aria-label="{{bpTitle}}" style="position: relative; max-height: calc(100% - max(84px, calc(env(safe-area-inset-top, 0px) + 8px))); overflow-y: auto; background: {{th.s1}}; border-radius: 28px 28px 0 0; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 14px">
+    <div class="sheet hs" role="dialog" aria-label="{{bpTitle}}" style="position: relative; max-height: calc(100% - env(safe-area-inset-top, 0px) - 16px); overflow-y: auto; background: {{th.s1}}; border-radius: 28px 28px 0 0; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 14px">
       <div onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerCancel="{{gUp}}" aria-hidden="true" style="align-self: stretch; height: 30px; margin: -12px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><span style="width: 40px; height: 5px; border-radius: 3px; background: {{th.line}}"></span></div>
       <button class="press" onClick="{{closeBp}}" aria-label="Cerrar" style="position: absolute; top: 12px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 20px; border: 0; background: {{th.s2}}; color: {{th.tx}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       <h2 style="padding: 0 44px 0 0; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px">{{bpTitle}}</h2>
@@ -1649,7 +1653,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <sc-if value="{{qsOpen}}" hint-placeholder-val="{{ false }}">
   <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: {{th.scrim}}; display: flex; flex-direction: column; justify-content: flex-end; z-index: 15">
     <button onClick="{{closeQS}}" aria-label="Cerrar" style="flex: 1; min-height: 40px; border: 0; background: transparent"></button>
-    <div class="sheet hs" role="dialog" aria-label="Nueva cita" style="position: relative; max-height: calc(100% - max(54px, calc(env(safe-area-inset-top, 0px) + 8px))); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 16px">
+    <div class="sheet hs" role="dialog" aria-label="Nueva cita" style="position: relative; max-height: calc(100% - env(safe-area-inset-top, 0px) - 16px); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 12px 20px 30px; display: flex; flex-direction: column; gap: 16px">
       <div onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerCancel="{{gUp}}" aria-hidden="true" style="align-self: stretch; height: 30px; margin: -12px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><span style="width: 40px; height: 5px; border-radius: 3px; background: {{th.line}}"></span></div>
       <button class="press" onClick="{{closeQS}}" aria-label="Cerrar" style="position: absolute; top: 12px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 20px; border: 0; background: {{th.s2}}; color: {{th.tx}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       <div style="display: flex; align-items: center; justify-content: space-between">
@@ -1844,7 +1848,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <sc-if value="{{infoOn}}" hint-placeholder-val="{{ false }}">
   <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: {{th.scrim}}; display: flex; flex-direction: column; justify-content: flex-end; z-index: 16">
     <button onClick="{{closeInfo}}" aria-label="Cerrar" style="flex: 1; min-height: 60px; border: 0; background: transparent"></button>
-    <div class="sheet hs" role="dialog" aria-label="{{info.title}}" style="max-height: calc(100% - max(104px, calc(env(safe-area-inset-top, 0px) + 8px))); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 12px 22px 30px; display: flex; flex-direction: column; gap: 16px">
+    <div class="sheet hs" role="dialog" aria-label="{{info.title}}" style="max-height: calc(100% - env(safe-area-inset-top, 0px) - 16px); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 12px 22px 30px; display: flex; flex-direction: column; gap: 16px">
       <div onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerCancel="{{gUp}}" aria-hidden="true" style="align-self: stretch; height: 30px; margin: -12px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><span style="width: 40px; height: 5px; border-radius: 3px; background: {{th.line}}"></span></div>
       <div style="display: flex; align-items: center; gap: 14px">
         <span class="pop" style="width: 52px; height: 52px; border-radius: 18px; background: {{info.ibg}}; color: {{info.ifg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
@@ -1903,7 +1907,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <!-- ================= EDITOR DE RESEÑA ================= -->
 <sc-if value="{{rvOn}}" hint-placeholder-val="{{ false }}">
   <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: {{th.scrim}}; display: flex; flex-direction: column; justify-content: flex-end; z-index: 15">
-    <div class="sheet hs" role="dialog" aria-label="Reseña" style="height: 800px; overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 14px 20px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div class="sheet hs" role="dialog" aria-label="Reseña" style="height: calc(100% - env(safe-area-inset-top, 0px) - 16px); overflow-y: auto; background: {{th.s1}}; border-radius: 30px 30px 0 0; padding: 14px 20px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
       <div style="display: flex; justify-content: space-between; align-items: center">
         <button class="press" onClick="{{closeRev}}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: {{th.s2}}; color: {{th.tx}}; font-size: 14px; font-weight: 700">Cancelar</button>
         <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 800">Tu reseña</span>
@@ -1957,7 +1961,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <sc-if value="{{settings}}" hint-placeholder-val="{{ false }}">
   <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: {{th.scrim}}; display: flex; flex-direction: column; justify-content: flex-end; z-index: 10">
     <button onClick="{{closeSettings}}" aria-label="Cerrar" style="flex: 1; border: 0; background: transparent"></button>
-    <div class="sheet hs" role="dialog" aria-label="Ajustes" style="position: relative; max-height: calc(100% - max(64px, calc(env(safe-area-inset-top, 0px) + 8px))); overflow-y: auto; background: {{th.s1}}; border-radius: 28px 28px 0 0; padding: 12px 20px 34px; display: flex; flex-direction: column; gap: 16px">
+    <div class="sheet hs" role="dialog" aria-label="Ajustes" style="position: relative; max-height: calc(100% - env(safe-area-inset-top, 0px) - 16px); overflow-y: auto; background: {{th.s1}}; border-radius: 28px 28px 0 0; padding: 12px 20px 34px; display: flex; flex-direction: column; gap: 16px">
       <div onPointerDown="{{gDown}}" onPointerMove="{{gMove}}" onPointerUp="{{gUp}}" onPointerCancel="{{gUp}}" aria-hidden="true" style="align-self: stretch; height: 30px; margin: -12px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab"><span style="width: 40px; height: 5px; border-radius: 3px; background: {{th.line}}"></span></div>
       <button class="press" onClick="{{closeSettings}}" aria-label="Cerrar" style="position: absolute; top: 12px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 20px; border: 0; background: {{th.s2}}; color: {{th.tx}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       <h2 style="padding: 0 44px 0 0; margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px">Tu biblioteca</h2>
@@ -2093,7 +2097,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 
 <!-- ================= VISOR DE CITA ================= -->
 <sc-if value="{{vOn}}" hint-placeholder-val="{{ false }}">
-  <div class="fade" role="dialog" aria-label="Cita" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 18; background: {{vq.bg}}; color: {{vq.fg}}; display: flex; flex-direction: column; padding: 56px 26px 36px; box-sizing: border-box; transition: background .35s, color .35s; overflow: hidden">
+  <div class="fade" role="dialog" aria-label="Cita" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 18; background: {{vq.bg}}; color: {{vq.fg}}; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 14px) 26px calc(36px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; transition: background .35s, color .35s; overflow: hidden">
     <span aria-hidden="true" style="position: absolute; left: 14px; top: 70px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 300px; font-weight: 800; color: {{vq.mark}}; opacity: 0.16; line-height: 1">“</span>
     <div style="display: flex; justify-content: space-between; align-items: center; position: relative">
       <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">{{vq.kindL}} {{vPos}}</span>
@@ -2482,7 +2486,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 /* Mi biblioteca · capa de la app real: guardado en el móvil, búsqueda de libros,
    escáner de ISBN, lectura de texto en fotos y copias de seguridad. */
 'use strict';
-var APP_VERSION = '2.1.6';
+var APP_VERSION = '2.1.7';
 var DATA_VERSION = 1;
 var STORE_KEY = 'mi-biblioteca';
 
