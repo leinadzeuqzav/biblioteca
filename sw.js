@@ -1,6 +1,6 @@
 /* Mi biblioteca · service worker
    Cambia VERSION cada vez que subas una versión nueva de index.html. */
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const CORE = 'core-' + VERSION;
 const RUNTIME = 'runtime';
 const COVERS = 'covers';

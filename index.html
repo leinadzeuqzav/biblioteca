@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mi biblioteca</title>
 <meta name="description" content="Tu biblioteca y diario de lectura">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,16 +63,33 @@ textarea::placeholder,input::placeholder{color:#8F877D}
 
 /* --- app a pantalla completa en el iPhone --- */
 html,body{height:100%;overflow:hidden;background:#13110F;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-body{position:fixed;top:0;left:0;right:0;bottom:0}
+body{position:fixed;top:0;left:0;right:0;height:var(--app-h,100%);margin:0}
+/* sin zoom al tocar dos veces */
+html,body,*{touch-action:manipulation}
 *{-webkit-tap-highlight-color:transparent}
 button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script>
+/* En el iPhone, como app de pantalla de inicio, Safari calcula la altura sin la barra de estado:
+   se mide la pantalla real para que la app llegue hasta abajo del todo. */
+(function () {
+  function fit() {
+    var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var h = window.innerHeight;
+    if (standalone && screen && screen.height) { var portrait = window.innerWidth <= window.innerHeight + 200; h = Math.max(h, portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width)); }
+    document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+})();
+</script>
 <template id="tpl">
 
-<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; background: {{th.bg}}; color: {{th.tx}}; font-family: Inter, system-ui, sans-serif; transition: background .4s, color .4s">
+<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; background: {{th.bg}}; color: {{th.tx}}; font-family: Inter, system-ui, sans-serif; transition: background .4s, color .4s">
 
 <div class="hs" id="scroller" style="position: absolute; top: 0; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain">
 
@@ -2784,7 +2801,7 @@ class Component extends DCLogic {
     }, 6000);
     if (this.state.running) this.startTick();
     Store.onError = msg => this.commit({}, msg);
-    Store.save(this.state);
+    Store.save(this.state); this.paintBg();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
       const f = this.freshen(this.state); this.setState(Object.assign({ tick: Date.now() }, f));
@@ -2792,7 +2809,8 @@ class Component extends DCLogic {
     const st = this.state, mine = st.books.filter(b => this.seedIds().indexOf(b.id) < 0).length;
     if (mine && Date.now() - (st.lastBackup || st.installTs) > 30 * 86400000) setTimeout(() => this.commit({}, 'Hace más de 30 días que no haces copia: Ajustes › Exportar copia de seguridad'), 1200);
   }
-  componentDidUpdate() { Store.save(this.state); if (!this.state.scanning && Scanner.active) Scanner.stop(); }
+  componentDidUpdate() { Store.save(this.state); if (!this.state.scanning && Scanner.active) Scanner.stop(); this.paintBg(); }
+  paintBg() { const t = this.themesDef()[this.state.theme || this.props.theme || 'noche']; if (t && this._bg !== t.bg) { this._bg = t.bg; document.documentElement.style.background = document.body.style.background = t.bg; } }
   isoDay(t) { return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   seedIds() { return this._seedIds || (this._seedIds = this.seed().map(b => b.id)); }
   agoOf(ts) { const t = new Date(); t.setHours(0, 0, 0, 0); const d = new Date(ts); d.setHours(0, 0, 0, 0); return Math.round((t - d) / 86400000); }
