@@ -143,7 +143,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 
   <!-- Las tres partes de la biblioteca -->
   <div role="tablist" aria-label="Partes de la biblioteca" style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: {{th.s1}}; border-radius: 20px; padding: 4px">
-    <span aria-hidden="true" style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 16px; background: {{accent}}; transform: translateX({{libTabX}}%); transition: transform .38s cubic-bezier(.2,.8,.2,1)"></span>
+    <span aria-hidden="true" style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 16px; background: {{accent}}; transform: translateX({{libTabX}}%); opacity: {{libTabOp}}; transition: transform .38s cubic-bezier(.2,.8,.2,1), opacity .25s"></span>
     <sc-for list="{{libTabs}}" as="lt" hint-placeholder-count="3">
       <button role="tab" aria-selected="{{lt.sel}}" onClick="{{lt.pick}}" style="position: relative; z-index: 1; height: 58px; border: 0; background: transparent; color: {{lt.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: color .25s">
         <span style="font-size: 15px; font-weight: 800">{{lt.l}}</span>
@@ -151,6 +151,11 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
       </button>
     </sc-for>
   </div>
+
+  <button class="press" onClick="{{pickTodo}}" aria-pressed="{{todoSel}}" style="height: 48px; margin-top: -4px; border-radius: 18px; border: 0; background: {{todoBg}}; color: {{todoFg}}; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 9px; transition: background .25s, color .25s">
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.6-1 3 15.4-3.6 1z"></path></svg>
+    Toda la biblioteca<span style="font-size: 12px; font-weight: 600; opacity: 0.75">{{todoN}}</span>
+  </button>
 
   <!-- Estanterías (tipo de libro) -->
   <div class="hs" role="group" aria-label="Estanterías" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px">
@@ -349,6 +354,98 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
               <button class="press" onClick="{{d.resume}}" style="flex-shrink: 0; height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: {{th.s1}}; color: {{th.tx}}; font-size: 13px; font-weight: 800">Retomar</button>
             </div>
           </sc-for>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- ===== TODA LA BIBLIOTECA ===== -->
+  <sc-if value="{{tabTodo}}" hint-placeholder-val="{{ false }}">
+    <div class="screen" style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{todoStats}}" as="ts" hint-placeholder-count="3">
+          <button class="press" onClick="{{ts.go}}" style="padding: 12px 14px; border-radius: 18px; border: 0; background: {{th.s1}}; color: {{th.tx}}; text-align: left; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 800; line-height: 1.1; color: {{ts.c}}">{{ts.n}}</span>
+            <span style="font-size: 12px; font-weight: 700; color: {{th.mu}}">{{ts.l}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <!-- Estantería -->
+      <sc-if value="{{todoHas}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 22px">
+          <sc-if value="{{todoLegend}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 18px; font-size: 12px; color: {{th.mu}}; margin-bottom: -6px">
+              <span style="display: flex; align-items: center; gap: 7px"><span style="width: 9px; height: 16px; border-radius: 2px; background: {{th.tx}}; opacity: 0.85"></span>Terminado</span>
+              <span style="display: flex; align-items: center; gap: 7px"><span style="position: relative; width: 9px; height: 16px; border-radius: 2px; background: {{th.mu}}; opacity: 0.6; transform: rotate(10deg)"><span style="position: absolute; top: -5px; right: 1px; width: 4px; height: 10px; background: #E46A78"></span></span>A medias · inclinado y con cinta</span>
+            </div>
+          </sc-if>
+          <sc-for list="{{shelves}}" as="row" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column">
+              <div style="height: 210px; display: flex; align-items: flex-end; gap: 3px; padding: 0 6px; border-radius: 6px 6px 0 0; background: {{th.wall}}">
+                <sc-for list="{{row.items}}" as="b" hint-placeholder-count="7">
+                  <sc-if value="{{b.isDiv}}" hint-placeholder-val="{{ false }}">
+                    <div aria-hidden="true" style="position: relative; flex-shrink: 0; width: 30px; height: 200px; margin: 0 3px; display: flex; flex-direction: column; align-items: center">
+                      <span style="position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 15px; background: {{b.c}}; color: {{b.fg}}; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 13px; font-weight: 800; box-shadow: 0 4px 8px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(0,0,0,0.15)">{{b.n}}</span>
+                      <span style="flex: 1; width: 22px; margin-top: -6px; padding-top: 8px; box-sizing: border-box; border-radius: 3px 3px 2px 2px; background: linear-gradient(90deg, rgba(0,0,0,0.22), rgba(255,255,255,0.16) 40%, rgba(0,0,0,0.1) 70%, rgba(0,0,0,0.25)), {{b.c}}; color: {{b.fg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.35)">
+                        <span style="position: absolute; top: 34px; bottom: 6px; left: 50%; width: 16px; margin-left: -8px; border: 1px dashed {{b.fg}}; opacity: 0.25; border-radius: 2px; box-sizing: border-box"></span>
+                        <span style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap; max-height: 148px; overflow: hidden; text-overflow: ellipsis">{{b.l}}</span>
+                      </span>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{b.isBook}}" hint-placeholder-val="{{ true }}">
+                    <div class="{{b.cls}}" style="position: relative; flex-shrink: 0; margin-left: {{b.ml}}px; margin-right: {{b.mr}}px">
+                      <div style="position: relative; transform: {{b.tf}}; transform-origin: bottom left">
+                        <sc-if value="{{b.dropped}}" hint-placeholder-val="{{ false }}">
+                          <span aria-hidden="true" style="position: absolute; top: -16px; right: 7px; width: 9px; height: 36px; background: #E46A78; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); z-index: 2"></span>
+                        </sc-if>
+                        <button onClick="{{b.open}}" aria-label="{{b.label}}" style="position: relative; width: {{b.w}}px; height: {{b.h}}px; border: {{b.bd}}; box-sizing: border-box; padding: 0; border-radius: 3px 3px 1px 1px; background: {{b.bg}}; color: {{b.fg}}; box-shadow: {{b.sh}}; overflow: hidden; opacity: {{b.op}}; filter: {{b.flt}}">
+                      <sc-if value="{{b.isEbook}}" hint-placeholder-val="{{ false }}">
+                        <span aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(120deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 38%); pointer-events: none"></span>
+                      </sc-if>
+                      <sc-if value="{{b.d0}}" hint-placeholder-val="{{ false }}">
+                        <span style="position: absolute; top: 9px; left: 5px; right: 5px; height: 2px; background: {{b.ink}}; opacity: 0.6"></span>
+                        <span style="position: absolute; top: 14px; left: 5px; right: 5px; height: 1px; background: {{b.ink}}; opacity: 0.45"></span>
+                      </sc-if>
+                      <sc-if value="{{b.d1}}" hint-placeholder-val="{{ false }}">
+                        <span style="position: absolute; top: 0; left: 0; right: 0; height: 16px; background: {{b.ink}}; opacity: 0.16"></span>
+                        <span style="position: absolute; bottom: 0; left: 0; right: 0; height: 16px; background: {{b.ink}}; opacity: 0.16"></span>
+                      </sc-if>
+                      <sc-if value="{{b.d2}}" hint-placeholder-val="{{ false }}">
+                        <span style="position: absolute; top: 9px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 4px; border: 1.5px solid {{b.ink}}; opacity: 0.7; box-sizing: border-box"></span>
+                      </sc-if>
+                      <span style="position: absolute; top: 22px; bottom: 22px; left: 0; right: 0; display: flex; align-items: center; justify-content: center">
+                        <span style="writing-mode: vertical-rl; transform: rotate(180deg); max-height: {{b.tH}}px; text-align: center; line-height: 1.12">
+                          <span style="display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: {{b.fs}}px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.t}}</span>
+                          <span style="display: block; font-size: 8.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; margin-right: 2px">{{b.au}}</span>
+                        </span>
+                      </span>
+                      <span style="position: absolute; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px">
+                        <sc-if value="{{b.isEbook}}" hint-placeholder-val="{{ false }}">
+                          <svg aria-hidden="true" width="9" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 3h10v18H7zM11 18h2"></path></svg>
+                        </sc-if>
+                        <sc-if value="{{b.dropped}}" hint-placeholder-val="{{ false }}">
+                          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+                        </sc-if>
+                        <sc-if value="{{b.loaned}}" hint-placeholder-val="{{ false }}">
+                          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M13 7l5 5-5 5"></path></svg>
+                        </sc-if>
+                      </span>
+                    </button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </sc-for>
+              </div>
+              <div style="height: 12px; border-radius: 3px; background: {{th.plank}}; box-shadow: 0 10px 18px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.12)"></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{todoEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 28px 20px; border-radius: 22px; border: 1px dashed {{th.line}}; text-align: center; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800">Tu biblioteca está vacía</span>
+          <span style="font-size: 14px; color: {{th.mu}}">Añade tu primer libro con el botón + de arriba.</span>
         </div>
       </sc-if>
     </div>
@@ -723,6 +820,10 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
         </button>
       </sc-for>
     </div>
+    <button class="press" onClick="{{delBook}}" style="height: 52px; border-radius: 26px; border: 1px solid #D1495B; background: transparent; color: #E46A78; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"></path></svg>
+      Eliminar libro
+    </button>
   </div>
 </div>
 </sc-if>
@@ -1998,6 +2099,9 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
           </button>
         </sc-for>
       </div>
+      <sc-if value="{{rvCanDel}}" hint-placeholder-val="{{ false }}">
+        <button class="press" onClick="{{rvDelete}}" style="height: 50px; flex-shrink: 0; border-radius: 25px; border: 1px solid #D1495B; background: transparent; color: #E46A78; font-size: 14px; font-weight: 800">Borrar reseña</button>
+      </sc-if>
     </div>
   </div>
 </sc-if>
@@ -2327,6 +2431,20 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
   </div>
 </sc-if>
 
+<!-- ================= CONFIRMAR BORRADO (doble) ================= -->
+<sc-if value="{{cfOn}}" hint-placeholder-val="{{ false }}">
+  <div class="fade" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 45; background: rgba(0,0,0,0.55); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); box-sizing: border-box">
+    <div role="alertdialog" aria-label="Confirmar borrado" style="padding: 20px; border-radius: 26px; background: {{th.s1}}; color: {{th.tx}}; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); animation: sheet .3s cubic-bezier(.2,.9,.3,1)">
+      <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #E46A78">{{cf.stepL}}</span>
+      <span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.15">{{cf.title}}</span>
+      <span style="font-size: 14px; line-height: 1.4; color: {{th.mu}}">{{cf.body}}</span>
+      <div style="display: flex; gap: 10px; margin-top: 4px">
+        <button class="press" onClick="{{cfCancel}}" style="flex: 1; height: 50px; border-radius: 25px; border: 1px solid {{th.line}}; background: transparent; color: {{th.tx}}; font-size: 14px; font-weight: 800">Cancelar</button>
+        <button class="press" onClick="{{cfYes}}" style="flex: 1; height: 50px; border-radius: 25px; border: 0; background: #E46A78; color: #1A0E05; font-size: 14px; font-weight: 800">{{cf.yes}}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
 <!-- ================= CONFETI + TOAST ================= -->
 <sc-if value="{{confetti}}" hint-placeholder-val="{{ false }}">
   <div aria-hidden="true" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 30; overflow: hidden">
@@ -2569,7 +2687,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 /* Mi biblioteca · capa de la app real: guardado en el móvil, búsqueda de libros,
    escáner de ISBN, lectura de texto en fotos y copias de seguridad. */
 'use strict';
-var APP_VERSION = '2.3.1';
+var APP_VERSION = '2.4.0';
 var DATA_VERSION = 1;
 var STORE_KEY = 'mi-biblioteca';
 
@@ -2992,6 +3110,7 @@ class Component extends DCLogic {
     const out = list.map(b => b.a && canon[b.a] !== b.a ? Object.assign({}, b, { a: canon[b.a] }) : b);
     this._cbIn = list; this._cbOut = out; return out;
   }
+  ask(o, fn) { this._cfRun = fn; this.setState({ cf: { step: 1, stepL: 'Paso 1 de 2', title: o.t1, body: o.b1, yes: o.y1 || 'Eliminar', t2: o.t2, b2: o.b2, y2: o.y2 || 'Sí, eliminar' } }); }
   estH(p, b, pre) { return this.paceReal() ? pre + Math.max(1, Math.round(p / this.paceOf(b))) + ' h' : ''; }
   seedIds() { return this._seedIds || (this._seedIds = this.seed().map(b => b.id)); }
   agoOf(ts) { const t = new Date(); t.setHours(0, 0, 0, 0); const d = new Date(ts); d.setHours(0, 0, 0, 0); return Math.round((t - d) / 86400000); }
@@ -3297,7 +3416,7 @@ class Component extends DCLogic {
     // Las secciones pesadas solo se recalculan cuando cambia algo que les afecta (deslizar y arrastrar va fluido)
     const T = { undoOn: 1, pkDx: 1, pkDrag: 1, pkOut: 1, tick: 1, running: 1, runStart: 1, acc: 1, finishing: 1, page: 1, pageFocus: 1, slDrag: 1, manMin: 1, manFocus: 1,
       bp: 1, bpQ: 1, vDel: 1, qsEdit: 1, heroDx: 1, heroDrag: 1, toastAch: 1, dgOn: 1, dgDraft: 1, nameDraft: 1, qsOpen: 1, qsMode: 1, hlA: 1, hlB: 1, qText: 1, qPage: 1, qsStyle: 1, qsBook: 1, toast: 1, confetti: 1, fly: 1, picker: 1, se: 1,
-      adding: 1, query: 1, draft: 1, scanning: 1, gEdit: 1, manDate: 1, manPend: 1, remote: 1, srch: 1, scanL: 1, scanBusy: 1, lastBackup: 1, settings: 1, genresOn: 1, genreInput: 1, genreColor: 1, allSes: 1, resume: 1, wrapped: 1, leerId: 1, qKind: 1 };
+      adding: 1, query: 1, draft: 1, scanning: 1, cf: 1, gEdit: 1, manDate: 1, manPend: 1, remote: 1, srch: 1, scanL: 1, scanBusy: 1, lastBackup: 1, settings: 1, genresOn: 1, genreInput: 1, genreColor: 1, allSes: 1, resume: 1, wrapped: 1, leerId: 1, qKind: 1 };
     const pk = [this.props.theme, this.props.accent, this.props.libMode].join('|');
     const keys = Object.keys(s).filter(k => !T[k]);
     const same = this._hk && this._hp === pk && keys.every(k => this._hk[k] === s[k]);
@@ -3341,7 +3460,7 @@ class Component extends DCLogic {
     const { s, th, accent, acTx, books, G, gOf, open } = c;
     const num = r => this.num(r);
     const pace = this.pace();
-    const tabSt = { leyendo: ['leyendo'], porleer: ['quiero', 'abandonado'], leidos: ['leido'] }[s.libTab] || ['leyendo'];
+    const tabSt = { leyendo: ['leyendo'], porleer: ['quiero', 'abandonado'], leidos: ['leido'], todo: ['leyendo', 'quiero', 'abandonado', 'leido'] }[s.libTab] || ['leyendo'];
     const inTab = books.filter(b => tabSt.indexOf(b.st) >= 0);
     const chipDefs = [['todas', 'Todas', th.mu, inTab.length]]
       .concat(s.genres.map(g => [g.id, g.l, g.c, inTab.filter(b => b.g === g.id).length]).filter(x => x[3] > 0))
@@ -3426,6 +3545,13 @@ class Component extends DCLogic {
       list.sort(byDate); shelfList = done.slice().sort(byDate);
       divOf = b => ({ key: 'y' + b.yr, l: String(b.yr), c: th.tx, fg: th.bg });
     }
+    if (s.libTab === 'todo') {
+      const grp = b => b.st === 'leyendo' ? 0 : (b.st === 'quiero' || b.st === 'abandonado') ? 1 : 2;
+      const gord = s.genres.map(g => g.id), go = b => (gord.indexOf(b.g) + 99) % 99;
+      shelfList = vis.slice().sort((a, b) => grp(a) - grp(b) || (a.st === 'abandonado' ? 1 : 0) - (b.st === 'abandonado' ? 1 : 0) || go(a) - go(b) || byDate(a, b));
+      const G = [{ key: 'ley', l: 'Leyendo', c: accent, fg: '#1A0E05' }, { key: 'por', l: 'Por leer', c: th.s2, fg: th.tx }, { key: 'lei', l: 'Leídos', c: th.tx, fg: th.bg }];
+      divOf = b => G[grp(b)];
+    }
     const shelves = [];
     let row = null, ws = 0, lastKey = null;
     const newRow = () => { row = { items: [] }; shelves.push(row); ws = 0; };
@@ -3437,7 +3563,7 @@ class Component extends DCLogic {
       const needDiv = D && D.key !== lastKey;
       const gap = row.items.length ? 3 : 0;
       const need = (needDiv ? 20 + gap + 3 : gap) + w;
-      if (ws + need > 336 && row.items.length) newRow();
+      if ((ws + need > (s.libTab === 'todo' ? 318 : 336) || (s.libTab === 'todo' && needDiv)) && row.items.length) newRow();
       if (needDiv) { row.items.push({ isDiv: true, isBook: false, l: D.l, c: D.c, ink: D.ink, ct: D.t, fg: D.fg, n: shelfList.filter(x => divOf(x).key === D.key).length }); ws += (row.items.length > 1 ? 3 : 0) + 20; lastKey = D.key; }
       ws += (row.items.length ? 3 : 0) + w;
       const h = 172 + ((b.p * 7) % 30), loaned = !!b.loan, tH = h - 44;
@@ -3450,7 +3576,7 @@ class Component extends DCLogic {
         bg: loaned ? th.ghost : b.c, fg: loaned ? th.mu : b.ink, ink: b.ink,
         bd: loaned ? '2px dashed ' + th.mu : b.fmt === 'ebook' ? '3px solid #141414' : '0px solid transparent',
         sh: loaned ? 'none' : b.fmt === 'ebook' ? '0 0 0 1px rgba(159,227,255,0.25), 0 3px 6px rgba(0,0,0,0.4)' : 'inset -4px 0 0 rgba(0,0,0,0.16), inset 3px 0 0 rgba(255,255,255,0.14), 0 2px 3px rgba(0,0,0,0.25)',
-        t: b.t, au: isDrop ? 'A medias · ' + Math.round(b.pg / b.p * 100) + ' %' : this.surname(b.a), loaned, isEbook: b.fmt === 'ebook' && !loaned && !isDrop,
+        t: b.t, au: isDrop ? 'A medias · ' + Math.round(b.pg / b.p * 100) + ' %' : b.st === 'leyendo' ? 'Leyendo · ' + Math.round(b.pg / b.p * 100) + ' %' : this.surname(b.a), loaned, isEbook: b.fmt === 'ebook' && !loaned && !isDrop,
         d0: !loaned && deco === 0, d1: !loaned && deco === 1, d2: !loaned && deco === 2,
         cls: s.pulling === b.id ? 'sw pull' : 'sw',
         label: b.t + ', de ' + b.a + (isDrop ? ', dejado a medias en la página ' + b.pg : loaned ? ', prestado a ' + b.loan.to : ', terminado'), open: open(b.id)
@@ -3499,6 +3625,12 @@ class Component extends DCLogic {
       isLib: s.screen === 'biblioteca',
       libSub: books.length + ' libros · ' + books.filter(b => b.st === 'leido' && b.yr === new Date().getFullYear()).length + ' leídos en ' + new Date().getFullYear(),
       libTabs, libTabX: Math.max(0, ti) * 100, gChips,
+      tabTodo: s.libTab === 'todo', libTabOp: s.libTab === 'todo' ? 0 : 1, todoLegend: false,
+      todoHas: s.libTab === 'todo' && vis.length > 0, todoEmpty: s.libTab === 'todo' && !vis.length,
+      todoSel: s.libTab === 'todo', todoBg: s.libTab === 'todo' ? accent : th.s1, todoFg: s.libTab === 'todo' ? '#1A0E05' : th.tx,
+      todoN: books.length + (books.length === 1 ? ' libro' : ' libros'), pickTodo: () => this.setState({ libTab: 'todo' }),
+      todoStats: [['leyendo', 'leyendo', vis.filter(b => b.st === 'leyendo').length, accent], ['porleer', 'por leer', vis.filter(b => b.st === 'quiero' || b.st === 'abandonado').length, th.tx], ['leidos', 'leídos', vis.filter(b => b.st === 'leido').length, th.tx]]
+        .map(([k, l, n, c]) => ({ l, n, c, go: () => this.setState({ libTab: k }) })),
       tabLeyendo: s.libTab === 'leyendo', tabPorLeer: s.libTab === 'porleer', tabLeidos: s.libTab === 'leidos',
       readingCards, noReading: readingCards.length === 0, toReadRows, noToRead: toReadRows.length === 0, pileFan,
       sorts, shelves, carousel, cf, mural, hasDroppedShelf: false,
@@ -3789,7 +3921,9 @@ class Component extends DCLogic {
       rvMonths, rvList, noRv: rvList.length === 0, rvGridItems,
       hasRvFilter: !!s.rvFilter, rvFilter: s.rvFilter, clearRvFilter: () => this.setState({ rvFilter: null }),
       openNewRev: () => this.setState({ bp: 'resena', bpQ: '' }),
-      rvOn: !!rb,
+      rvOn: !!rb, rvCanDel: !!rb && (!!(rb.rev && rb.rev.trim()) || !!rb.r),
+      rvDelete: () => { if (!rb) return; this.ask({ t1: '¿Borrar tu reseña de «' + rb.t + '»?', b1: 'Se quitarán el texto y la nota. El libro sigue en tu biblioteca.', t2: '¿Seguro?', b2: 'Solo podrás recuperarla pulsando «Deshacer» justo después.', y2: 'Sí, borrar reseña' }, () =>
+        this.commit({ books: this.mapBook(rb.id, () => ({ r: 0, rev: '', reread: false, spoil: false })), revId: null }, 'Reseña borrada')); },
       rv: rb ? { c: rb.c, ink: rb.ink, ct: rb.t, ink: rb.ink, t: rb.t, a: rb.a,
         when: rb.st === 'leido' ? 'Terminado el ' + rb.day + ' de ' + this.mon(rb.fin) : rb.st === 'leyendo' ? 'Leyendo ahora · ' + Math.round(rb.pg / rb.p * 100) + ' %' : 'Sin terminar',
         num: dn || '–', word: dn ? this.word(dn) : 'toca las estrellas', txt: dr.txt } : { c: th.s2, ink: th.tx, t: '', a: '', when: '', num: '–', word: '', txt: '' },
@@ -4179,7 +4313,7 @@ class Component extends DCLogic {
       vq: vx ? Object.assign(this.card(vx, th, accent), { favFill: vx.n.fav ? 'currentColor' : 'none', favCls: vx.n.fav ? 'pop' : '', fav: !!vx.n.fav, ink: vx.b.ink, ct: vx.b.t }) : { bg: th.bg, fg: th.tx, mark: th.mu, font: 'inherit', it: 'normal', big: 30, txt: '', t: '', a: '', pg: '', c: th.s2, kindL: '', favFill: 'none', favCls: '', fav: false, ink: th.tx, ct: '' },
       closeViewer: () => this.setState({ vRef: null, vDel: false }),
       vEdit: () => { if (!vx) return; this.setState({ qsEdit: { id: vx.b.id, i: vx.i }, qsOpen: true, qsBook: vx.b.id, qText: vx.n.txt, qPage: String(vx.n.pg || ''), qsStyle: vx.n.style || 'color', qsMode: 'escribir', qKind: 'cita', hlA: null, hlB: null, vDel: false, vRef: null }); },
-      vAskDel: () => this.setState({ vDel: true }), vCancelDel: () => this.setState({ vDel: false }), vDelOn: !!s.vDel && !!vx,
+      vAskDel: () => this.ask({ t1: '¿Borrar esta cita?', b1: vx ? 'Se quitará de «' + vx.b.t + '».' : '', t2: '¿Seguro?', b2: 'La cita desaparecerá. Solo podrás recuperarla pulsando «Deshacer» justo después.', y2: 'Sí, borrar cita' }, () => { if (!vx) return; this.commit({ books: this.mapBook(vx.b.id, b => ({ notes: b.notes.filter((_, j) => j !== vx.i) })), vRef: null, vDel: false }, 'Cita borrada'); }), vCancelDel: () => this.setState({ vDel: false }), vDelOn: !!s.vDel && !!vx,
       vDelete: () => { if (!vx) return; this.commit({ books: this.mapBook(vx.b.id, b => ({ notes: b.notes.filter((_, j) => j !== vx.i) })), vRef: null, vDel: false }, 'Cita borrada'); },
       vPrev: () => { if (!allN.length) return; const k = (vk - 1 + allN.length) % allN.length; this.setState({ vRef: { id: allN[k].b.id, i: allN[k].i } }); },
       vNext: () => { if (!allN.length) return; const k = (vk + 1) % allN.length; this.setState({ vRef: { id: allN[k].b.id, i: allN[k].i } }); },
@@ -4219,7 +4353,8 @@ class Component extends DCLogic {
       },
       deleteSe: () => {
         const e = this.state.se; if (!e || e.idx < 0) return;
-        this.commit({ se: null, books: this.mapBook(e.id, b => ({ ses: b.ses.filter((_, i) => i !== e.idx), min: Math.max(0, b.min - b.ses[e.idx].m) })) }, 'Sesión borrada');
+        this.ask({ t1: '¿Borrar esta sesión?', b1: 'Sus minutos y páginas dejarán de contar en tus estadísticas.', t2: '¿Seguro?', b2: 'La sesión desaparecerá de tu registro. Solo podrás recuperarla pulsando «Deshacer» justo después.', y2: 'Sí, borrar sesión' }, () =>
+        this.commit({ se: null, books: this.mapBook(e.id, b => ({ ses: b.ses.filter((_, i) => i !== e.idx), min: Math.max(0, b.min - b.ses[e.idx].m) })) }, 'Sesión borrada'));
       },
 
       // añadir
@@ -4258,8 +4393,28 @@ class Component extends DCLogic {
         this.commit({ genres: this.state.genres.map(g => g.id === ge.id ? Object.assign({}, g, { l, c: ge.c }) : g), gEdit: null }, 'Estantería «' + l + '» guardada'); },
       gEditDelete: () => { const ge = this.state.gEdit; if (!ge) return; const g0 = this.state.genres.find(g => g.id === ge.id); if (!g0) return;
         const n = this.state.books.filter(b => b.g === ge.id).length;
-        if (!window.confirm('¿Eliminar la estantería «' + g0.l + '»?' + (n ? ' Sus ' + n + (n === 1 ? ' libro quedará' : ' libros quedarán') + ' sin estantería; no se borra ningún libro.' : ''))) return;
-        this.commit({ genres: this.state.genres.filter(g => g.id !== ge.id), books: this.state.books.map(b => b.g === ge.id ? Object.assign({}, b, { g: null }) : b), gEdit: null, gFilter: this.state.gFilter === ge.id ? 'todas' : this.state.gFilter }, 'Estantería «' + g0.l + '» eliminada'); },
+        this.ask({ t1: '¿Eliminar la estantería «' + g0.l + '»?', b1: n ? 'Sus ' + n + (n === 1 ? ' libro quedará' : ' libros quedarán') + ' sin estantería. No se borra ningún libro.' : 'Está vacía, no afecta a ningún libro.',
+          t2: '¿Seguro?', b2: 'La estantería desaparecerá. Solo podrás recuperarla pulsando «Deshacer» justo después.', y2: 'Sí, eliminar estantería' }, () =>
+        this.commit({ genres: this.state.genres.filter(g => g.id !== ge.id), books: this.state.books.map(b => b.g === ge.id ? Object.assign({}, b, { g: null }) : b), gEdit: null, gFilter: this.state.gFilter === ge.id ? 'todas' : this.state.gFilter }, 'Estantería «' + g0.l + '» eliminada')); },
+      cfOn: !!s.cf, cf: s.cf || { title: '', body: '', yes: '', stepL: '' },
+      cfCancel: () => { this._cfRun = null; this.setState({ cf: null }); },
+      cfYes: () => { const c = this.state.cf; if (!c) return;
+        if (c.step === 1) { this.setState({ cf: Object.assign({}, c, { step: 2, stepL: 'Paso 2 de 2', title: c.t2, body: c.b2, yes: c.y2 }) }); return; }
+        const fn = this._cfRun; this._cfRun = null; this.setState({ cf: null }); if (fn) fn(); },
+      delBook: () => { const b0 = this.state.books.find(b => b.id === fr.id); if (!b0) return;
+        const ns = (b0.ses || []).length, nn = (b0.notes || []).length, hr = !!(b0.rev && b0.rev.trim()) || !!b0.r, parts = [];
+        if (ns) parts.push(ns + (ns === 1 ? ' sesión de lectura' : ' sesiones de lectura'));
+        if (nn) parts.push(nn + (nn === 1 ? ' cita' : ' citas'));
+        if (hr) parts.push('su reseña');
+        const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' y ' + parts[parts.length - 1] : parts[0];
+        this.ask({ t1: '¿Eliminar «' + b0.t + '»?', b1: 'Se quitará de tu biblioteca' + (list ? ' junto con ' + list : '') + '.',
+          t2: '¿Seguro que quieres eliminarlo?', b2: 'Se borrarán todos sus registros de lectura y tus estadísticas se recalcularán. Solo podrás recuperarlo pulsando «Deshacer» justo después.', y2: 'Sí, eliminar libro' }, () => {
+          const st = this.state, id = b0.id;
+          const patch = { books: st.books.filter(b => b.id !== id), screen: st.prev && st.prev !== 'ficha' ? st.prev : 'biblioteca', se: null,
+            revId: st.revId === id ? null : st.revId, vRef: st.vRef && st.vRef.id === id ? null : st.vRef, qsBook: st.qsBook === id ? null : st.qsBook, leySel: null, pileSel: null };
+          if (st.leerId === id) { patch.leerId = null; if (st.running) { patch.running = false; patch.acc = 0; patch.runStart = 0; } }
+          this.commit(patch, '«' + b0.t + '» eliminado');
+        }); },
       genreInput: s.genreInput, onGenreInput: e => this.setState({ genreInput: e.target.value }),
       genreColors: this.freeColors(s.genres).map((cc, i) => { const on = this.shelfColor() === cc; return { c: cc, n: i + 1, sel: on, ring: on ? th.tx : 'transparent', pick: () => this.setState({ genreColor: cc }) }; }),
       gWheelRing: this.freeColors(s.genres).indexOf(this.shelfColor()) < 0 ? th.tx : th.s1, gWheelDot: this.shelfColor(), genreColorV: this.shelfColor(),
