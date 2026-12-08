@@ -824,6 +824,12 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
         <span style="font-size: 15px; font-weight: 800">¿Has leído sin cronómetro?</span>
         <span style="font-size: 12px; color: {{th.mu}}">Apúntalo a mano</span>
       </div>
+      <div role="group" aria-label="Qué día leíste" style="display: flex; gap: 6px; align-items: center">
+        <sc-for list="{{manDays}}" as="md" hint-placeholder-count="3">
+          <button class="press" onClick="{{md.pick}}" aria-pressed="{{md.sel}}" style="height: 40px; padding: 0 12px; border-radius: 12px; border: 0; background: {{md.bg}}; color: {{md.fg}}; font-size: 13px; font-weight: 800; flex-shrink: 0">{{md.l}}</button>
+        </sc-for>
+        <input type="date" value="{{manDate}}" max="{{manMax}}" onChange="{{onManDate}}" aria-label="Otro día" style="flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid {{manDateBd}}; background: {{th.inBg}}; color: {{th.tx}}; padding: 0 8px; font-size: 16px; font-family: inherit; box-sizing: border-box">
+      </div>
       <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
         <sc-for list="{{manChips}}" as="mc" hint-placeholder-count="5">
           <button class="press" onClick="{{mc.pick}}" aria-pressed="{{mc.sel}}" style="height: 40px; border-radius: 12px; border: 0; background: {{mc.bg}}; color: {{mc.fg}}; font-size: 13px; font-weight: 800; transition: background .2s">{{mc.l}}</button>
@@ -1435,8 +1441,8 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 <nav aria-label="Navegación principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: calc(60px + env(safe-area-inset-bottom, 0px)); background: {{th.nav}}; border-top: 1px solid {{th.line}}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 4px env(safe-area-inset-bottom, 0px); box-sizing: border-box">
   <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
     <button onClick="{{tb.go}}" aria-current="{{tb.cur}}" style="border: 0; background: transparent; color: {{tb.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 800">
-      <span style="width: 52px; height: 30px; border-radius: 15px; background: {{tb.pill}}; display: flex; align-items: center; justify-content: center; transition: background .25s">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{tb.ic}}"></path></svg>
+      <span style="width: {{tb.w}}px; height: {{tb.h}}px; border-radius: {{tb.rad}}px; background: {{tb.pill}}; color: {{tb.icc}}; margin-top: {{tb.mt}}px; box-shadow: {{tb.sh}}; display: flex; align-items: center; justify-content: center; transition: background .25s, transform .2s; flex-shrink: 0">
+        <svg aria-hidden="true" width="{{tb.isz}}" height="{{tb.isz}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{tb.ic}}"></path></svg>
       </span>
       {{tb.l}}
     </button>
@@ -1598,10 +1604,14 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
       <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 2px dashed {{th.line}}">
         <label for="ngen" style="font-size: 13px; font-weight: 800">Nueva estantería</label>
         <input onKeyDown="{{genreKey}}" id="ngen" value="{{genreInput}}" onChange="{{onGenreInput}}" placeholder="p. ej. Novela negra, Poesía, Viajes" style="height: 46px; border-radius: 14px; border: 1px solid {{th.line}}; background: {{th.inBg}}; color: {{th.tx}}; padding: 0 14px; font-family: inherit; font-size: 16px; box-sizing: border-box">
-        <div style="display: flex; gap: 8px; align-items: center">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
           <sc-for list="{{genreColors}}" as="gc" hint-placeholder-count="8">
             <button class="press" onClick="{{gc.pick}}" aria-label="Color {{gc.n}}" aria-pressed="{{gc.sel}}" style="width: 30px; height: 30px; border-radius: 15px; border: 3px solid {{gc.ring}}; background: {{gc.c}}; padding: 0"></button>
           </sc-for>
+          <label class="press" aria-label="Buscar otro color" style="position: relative; width: 30px; height: 30px; border-radius: 15px; background: conic-gradient(#FF5A5A, #FFC93C, #7FD17A, #3CCFCF, #6EA8FF, #B07CFF, #FF6FD8, #FF5A5A); box-shadow: 0 0 0 3px {{gWheelRing}}; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden">
+            <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 6px; background: {{gWheelDot}}; box-shadow: 0 0 0 2px {{th.s1}}"></span>
+            <input type="color" value="{{genreColorV}}" onChange="{{pickGenreColor}}" aria-label="Elegir cualquier color" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0">
+          </label>
         </div>
         <button class="press" onClick="{{addGenre}}" style="height: 46px; border-radius: 14px; border: 0; background: {{accent}}; color: #1A0E05; font-size: 14px; font-weight: 800">Crear estantería</button>
       </div>
@@ -2205,14 +2215,14 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
       <div class="screen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 140px 28px 60px; display: flex; flex-direction: column; gap: 12px">
         <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Tiempo leyendo</span>
         <span class="pop" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 150px; line-height: 0.9; letter-spacing: -0.04em">{{wrHours}}</span>
-        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 32px">horas.</span>
-        <span style="font-size: 17px; line-height: 1.4">Eso es como ver {{wrMovies}} películas seguidas. Pero mejor.</span>
-        <span style="font-size: 17px; line-height: 1.4">Tu mejor racha: <b>{{streak}} días</b> sin fallar.</span>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 32px">{{wrHoursU}}</span>
+        <span style="font-size: 17px; line-height: 1.4">{{wrMoviesTxt}}</span>
+        <span style="font-size: 17px; line-height: 1.4">{{wrBestTxt}}</span>
       </div>
     </sc-if>
     <sc-if value="{{w2}}" hint-placeholder-val="{{ false }}">
       <div class="screen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 130px 28px 60px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
-        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Tu libro del año</span>
+        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">{{wrTopHead}}</span>
         <div class="pop" style="width: 190px; height: 286px; border-radius: 4px 12px 12px 4px; background: {{wrTop.c}}; color: {{wrTop.ink}}; padding: 22px 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; text-align: left; transform: rotate(-4deg); box-shadow: 0 30px 50px rgba(0,0,0,0.45), inset 8px 0 0 rgba(0,0,0,0.2)">
           <span style="display: block; width: 44px; height: 3px; background: {{wrTop.ink}}"></span>
           <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 25px; line-height: 1.02">{{wrTop.t}}</span>
@@ -2224,7 +2234,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
     </sc-if>
     <sc-if value="{{w3}}" hint-placeholder-val="{{ false }}">
       <div class="screen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 140px 28px 60px; display: flex; flex-direction: column; gap: 12px">
-        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">Tu mes más lector</span>
+        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">{{wrMonthHead}}</span>
         <span class="pop" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 92px; line-height: 0.95; letter-spacing: -0.03em">{{wrMonth}}</span>
         <span style="font-size: 17px; line-height: 1.4">{{wrMonthTxt}}</span>
         <div style="margin-top: auto; height: 220px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end">
@@ -2237,13 +2247,34 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
         </div>
       </div>
     </sc-if>
+    <sc-if value="{{wN}}" hint-placeholder-val="{{ false }}">
+      <div class="screen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 124px 22px 50px; display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">{{wrNumHead}}</span>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
+          <sc-for list="{{wrNums}}" as="n" hint-placeholder-count="10">
+            <div class="pop" style="border-radius: 16px; padding: 11px 13px; background: rgba(255,255,255,0.13); display: flex; flex-direction: column; gap: 3px; animation-delay: {{n.dl}}s; min-width: 0">
+              <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{n.v}}</span>
+              <span style="font-size: 11.5px; font-weight: 600; opacity: 0.85; line-height: 1.25">{{n.l}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{wEmpty}}" hint-placeholder-val="{{ false }}">
+      <div class="screen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 140px 28px 60px; display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">{{wrapHead}}</span>
+        <span class="pop" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.02">Todavía no hay registros.</span>
+        <span style="font-size: 17px; line-height: 1.45; opacity: 0.92">{{wEmptyTxt}}</span>
+        <button class="press" onClick="{{closeWrapped}}" style="margin-top: auto; height: 54px; border-radius: 27px; border: 0; background: {{wr.fg}}; color: {{wr.bg}}; font-size: 15px; font-weight: 700">Empezar a leer</button>
+      </div>
+    </sc-if>
     <sc-if value="{{w4}}" hint-placeholder-val="{{ false }}">
       <div class="screen" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 150px 28px 60px; display: flex; flex-direction: column; gap: 22px">
         <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase">La frase que te quedaste</span>
         <span aria-hidden="true" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 120px; line-height: 0.6; height: 50px">“</span>
         <span class="pop" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.15">{{wrQuote.txt}}</span>
         <span style="font-size: 15px; font-weight: 600">{{wrQuote.t}}</span>
-        <button class="press" onClick="{{closeWrapped}}" style="margin-top: auto; height: 54px; border-radius: 27px; border: 0; background: {{wr.fg}}; color: {{wr.bg}}; font-size: 15px; font-weight: 700">A por 2027</button>
+        <button class="press" onClick="{{closeWrapped}}" style="margin-top: auto; height: 54px; border-radius: 27px; border: 0; background: {{wr.fg}}; color: {{wr.bg}}; font-size: 15px; font-weight: 700">{{wrEndL}}</button>
       </div>
     </sc-if>
 
@@ -2486,7 +2517,7 @@ button,label,nav{-webkit-touch-callout:none;-webkit-user-select:none;user-select
 /* Mi biblioteca · capa de la app real: guardado en el móvil, búsqueda de libros,
    escáner de ISBN, lectura de texto en fotos y copias de seguridad. */
 'use strict';
-var APP_VERSION = '2.1.7';
+var APP_VERSION = '2.2.0';
 var DATA_VERSION = 1;
 var STORE_KEY = 'mi-biblioteca';
 
@@ -2834,6 +2865,81 @@ class Component extends DCLogic {
   componentDidUpdate() { Store.save(this.state); if (!this.state.scanning && Scanner.active) Scanner.stop(); this.paintBg(); }
   paintBg() { const t = this.themesDef()[this.state.theme || this.props.theme || 'noche']; if (t && this._bg !== t.bg) { this._bg = t.bg; document.documentElement.style.background = document.body.style.background = t.bg; const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.bg); } }
   isoDay(t) { return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+  // ritmo real (sin valores inventados): 0 si aún no hay sesiones con páginas
+  paceReal(fmt) {
+    const calc = f => { let pg = 0, mn = 0; this.state.books.forEach(b => { if (f && (b.fmt === 'ebook' ? 'ebook' : 'papel') !== f) return;
+      if (b.ses.length) b.ses.forEach(x => { if (x.demo) return; pg += Math.max(0, x.to - x.from); mn += x.m; }); else if (b.st === 'leido' && b.min) { pg += b.p; mn += b.min; } });
+      return mn >= 10 && pg > 0 ? pg / (mn / 60) : 0; };
+    return fmt ? calc(fmt) : (calc(null));
+  }
+  realBestStreak() {
+    const days = new Set(); this.state.books.forEach(b => (b.ses || []).forEach(x => { if (x.ts && !x.demo) days.add(this.isoDay(new Date(x.ts))); }));
+    const arr = Array.from(days).sort(); let best = 0, run = 0, prev = null;
+    arr.forEach(d => { const t = new Date(d + 'T12:00:00').getTime(); run = prev && Math.round((t - prev) / 86400000) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
+    return best;
+  }
+  yearBuckets(leidos) {
+    const c = {}; leidos.forEach(b => { if (b.yr) c[b.yr] = (c[b.yr] || 0) + 1; });
+    const ys = Object.keys(c).map(Number).sort((a, b) => a - b).slice(-12); const mx = Math.max.apply(null, ys.map(y => c[y]).concat([1])), best = this.bestYear(leidos).y;
+    return ys.map((y, i) => ({ l: "'" + String(y).slice(2), dl: (i * 0.04).toFixed(2), wh: 20 + c[y] / mx * 180, wop: y === best ? 1 : 0.4 }));
+  }
+  bestYear(leidos) { const c = {}; leidos.forEach(b => { if (b.yr) c[b.yr] = (c[b.yr] || 0) + 1; }); let y = new Date().getFullYear(), n = 0; Object.keys(c).forEach(k => { if (c[k] > n || (c[k] === n && +k > y)) { n = c[k]; y = +k; } }); return { y, n }; }
+  wrapNums(W, books, gOf) {
+    const L = W.leidos, inY = ts => W.isTot || new Date(ts).getFullYear() === Number(W.Y);
+    const ses = []; books.forEach(b => (b.ses || []).forEach(x => { if (x.ts && !x.demo && inY(x.ts)) ses.push(x); }));
+    const longest = L.slice().sort((a, b) => b.p - a.p)[0];
+    const rated = L.filter(b => b.r > 0);
+    const shelf = {}; L.forEach(b => { if (!b.g) return; const g = gOf(b).l; shelf[g] = (shelf[g] || 0) + 1; });
+    const fav = Object.keys(shelf).sort((a, b) => shelf[b] - shelf[a])[0];
+    const auth = new Set(L.map(b => this.authKey(b.a)).filter(Boolean)).size;
+    const notes = (W.isTot ? books : L).reduce((a, b) => a + (b.notes || []).filter(n => n.kind === 'cita').length, 0);
+    const pace = this.paceReal(), best = this.realBestStreak();
+    const ebooks = L.filter(b => b.fmt === 'ebook').length;
+    const out = [
+      [String(auth), auth === 1 ? 'autor distinto' : 'autores distintos'],
+      [L.length ? Math.round(L.reduce((a, b) => a + b.p, 0) / L.length) + ' págs' : '—', 'de media por libro'],
+      [longest ? longest.p + ' págs' : '—', longest ? 'el más largo: ' + longest.t : 'tu libro más largo'],
+      [rated.length ? (rated.reduce((a, b) => a + this.num(b.r), 0) / rated.length).toFixed(1).replace('.', ',') + '/10' : '—', rated.length ? 'nota media de ' + rated.length + (rated.length === 1 ? ' libro' : ' libros') : 'nota media (puntúa tus libros)'],
+      [String(ses.length), ses.length === 1 ? 'sesión de lectura' : 'sesiones de lectura'],
+      [pace ? Math.round(pace) + ' pág/h' : '—', 'tu ritmo medio'],
+      [best ? best + (best === 1 ? ' día' : ' días') : '—', 'tu mejor racha'],
+      [fav || '—', 'tu estantería favorita'],
+      [String(notes), notes === 1 ? 'cita guardada' : 'citas guardadas'],
+      [String(L.length - ebooks) + ' / ' + ebooks, 'en papel / en ebook']
+    ];
+    return out.map(([v, l], i) => ({ v, l, dl: (i * 0.05).toFixed(2) }));
+  }
+  // colores de estantería: nunca repiten uno ya usado
+  freeColors(genres) {
+    const P = ['#5FD3C4', '#FF7DA8', '#7EE081', '#D98CF2', '#4FC3F7', '#C69C6D', '#A3B86C', '#FF8A65', '#7986CB', '#26A69A', '#EC407A', '#9CCC65', '#BA68C8', '#90A4AE', '#FFB74D', '#4DD0E1', '#E57373', '#AB47BC', '#66BB6A', '#8D6E63', '#F06292', '#5C6BC0', '#D4E157', '#29B6F6'];
+    const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    const used = (genres || []).map(g => rgb(g.c));
+    return P.filter(c => { const a = rgb(c); return used.every(u => Math.hypot(a[0] - u[0], a[1] - u[1], a[2] - u[2]) > 48); }).slice(0, 9);
+  }
+  shelfColor() {
+    const gc = this.state.genreColor, used = (this.state.genres || []).map(g => String(g.c).toUpperCase());
+    if (gc && used.indexOf(String(gc).toUpperCase()) < 0) return gc;
+    return this.freeColors(this.state.genres)[0] || '#5FD3C4';
+  }
+  // autores: «Garcia Marquez», «García Márquez» o «García Marquéz» cuentan como el mismo
+  authKey(a) { return String(a || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; let p = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; }
+  canonBooks(list) {
+    if (this._cbIn === list) return this._cbOut;
+    const freq = {}; list.forEach(b => { if (b.a) freq[b.a] = (freq[b.a] || 0) + 1; });
+    const score = a => freq[a] * 1000 + (a.match(/[^\x00-\x7F]/g) || []).length * 10 + a.length;
+    const names = Object.keys(freq).sort((x, y) => score(y) - score(x));
+    const clusters = [], canon = {};
+    names.forEach(a => {
+      const k = this.authKey(a); if (!k || k === 'autor desconocido') { canon[a] = a; return; }
+      const k2 = k.replace(/ /g, ''), k3 = k.split(' ').sort().join('');
+      const hit = clusters.find(c => c.k2 === k2 || c.k3 === k3 || (k2.length >= 6 && this.lev(c.k2, k2) <= (k2.length >= 12 ? 2 : 1)));
+      if (hit) canon[a] = hit.name; else { clusters.push({ k2, k3, name: a }); canon[a] = a; }
+    });
+    const out = list.map(b => b.a && canon[b.a] !== b.a ? Object.assign({}, b, { a: canon[b.a] }) : b);
+    this._cbIn = list; this._cbOut = out; return out;
+  }
   seedIds() { return this._seedIds || (this._seedIds = this.seed().map(b => b.id)); }
   agoOf(ts) { const t = new Date(); t.setHours(0, 0, 0, 0); const d = new Date(ts); d.setHours(0, 0, 0, 0); return Math.round((t - d) / 86400000); }
   dayLab(ts) { const a = this.agoOf(ts); if (a <= 0) return 'Hoy'; if (a === 1) return 'Ayer'; const d = new Date(ts); return ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()] + ' ' + d.getDate(); }
@@ -3126,7 +3232,7 @@ class Component extends DCLogic {
     const accent = s.accent || this.props.accent || '#FF8A3D';
     const darkMap = { '#FF8A3D': '#B4501A', '#7FD17A': '#2F7D2B', '#6EA8FF': '#1F5FC4', '#F5C542': '#7F5D00' };
     const acTx = th.light ? (darkMap[accent] || (function (self) { const [h, sa] = self.hsl(accent); return self.hex(h, Math.min(1, sa), 0.3); })(this)) : accent;
-    const books = s.books;
+    const books = this.canonBooks(s.books);
     const G = {}; s.genres.forEach(g => { G[g.id] = g; });
     const gOf = b => G[b.g] || { id: null, l: 'Sin estantería', c: th.mu };
     const open = id => () => {
@@ -3138,7 +3244,7 @@ class Component extends DCLogic {
     // Las secciones pesadas solo se recalculan cuando cambia algo que les afecta (deslizar y arrastrar va fluido)
     const T = { undoOn: 1, pkDx: 1, pkDrag: 1, pkOut: 1, tick: 1, running: 1, runStart: 1, acc: 1, finishing: 1, page: 1, pageFocus: 1, slDrag: 1, manMin: 1, manFocus: 1,
       bp: 1, bpQ: 1, vDel: 1, qsEdit: 1, heroDx: 1, heroDrag: 1, toastAch: 1, dgOn: 1, dgDraft: 1, nameDraft: 1, qsOpen: 1, qsMode: 1, hlA: 1, hlB: 1, qText: 1, qPage: 1, qsStyle: 1, qsBook: 1, toast: 1, confetti: 1, fly: 1, picker: 1, se: 1,
-      adding: 1, query: 1, draft: 1, scanning: 1, remote: 1, srch: 1, scanL: 1, scanBusy: 1, lastBackup: 1, settings: 1, genresOn: 1, genreInput: 1, genreColor: 1, allSes: 1, resume: 1, wrapped: 1, leerId: 1, qKind: 1 };
+      adding: 1, query: 1, draft: 1, scanning: 1, manDate: 1, manPend: 1, remote: 1, srch: 1, scanL: 1, scanBusy: 1, lastBackup: 1, settings: 1, genresOn: 1, genreInput: 1, genreColor: 1, allSes: 1, resume: 1, wrapped: 1, leerId: 1, qKind: 1 };
     const pk = [this.props.theme, this.props.accent, this.props.libMode].join('|');
     const keys = Object.keys(s).filter(k => !T[k]);
     const same = this._hk && this._hp === pk && keys.every(k => this._hk[k] === s[k]);
@@ -3394,7 +3500,7 @@ class Component extends DCLogic {
         pagesHint: fr.fmt === 'ebook' ? 'Pon las páginas que te indica tu lector o app. Así tu ritmo en ebook es real y no se mezcla con el del papel.' : 'Las páginas de la edición que tienes en casa.',
         isEbook: fr.fmt === 'ebook', cRad: fr.fmt === 'ebook' ? '14px' : '4px 10px 10px 4px', cBd: fr.fmt === 'ebook' ? '7px solid #141414' : '0px solid transparent',
         hasEst: fr.st === 'quiero' || fr.st === 'leyendo' || fr.st === 'abandonado',
-        estL: (fr.st === 'leyendo' || fr.st === 'abandonado' ? 'Te quedan ≈ ' + Math.max(1, Math.round((fr.p - fr.pg) / this.paceOf(fr))) + ' h' : 'Lo leerás en ≈ ' + Math.max(1, Math.round(fr.p / this.paceOf(fr))) + ' h') + ' · ' + Math.round(this.paceOf(fr)) + ' pág/h ' + (fr.fmt === 'ebook' ? 'en ebook' : 'en papel'),
+        estL: !this.paceReal() ? 'Cuando apuntes tu primera sesión te diré cuánto te queda' : (fr.st === 'leyendo' || fr.st === 'abandonado' ? 'Te quedan ≈ ' + Math.max(1, Math.round((fr.p - fr.pg) / this.paceOf(fr))) + ' h' : 'Lo leerás en ≈ ' + Math.max(1, Math.round(fr.p / this.paceOf(fr))) + ' h') + ' · ' + Math.round(this.paceOf(fr)) + ' pág/h ' + (fr.fmt === 'ebook' ? 'en ebook' : 'en papel'),
         time: fr.min ? this.fmtMin(fr.min) : '—', pace: fr.min ? Math.round(pagesRead / (fr.min / 60)) : '—',
         noSes: fr.ses.length === 0,
         ses: fr.ses.map((x, i) => ({ d: x.d, m: x.m + ' min', pp: 'p. ' + x.from + ' → ' + x.to, edit: () => this.openSes(fr.id, i) })),
@@ -3504,18 +3610,22 @@ class Component extends DCLogic {
       toEnd: () => setPage(lb.p),
       quoteFromSession: () => { if (lb0) this.openQS(lb0.id, s.page); },
       sessionMin: Math.max(1, Math.round(secs / 60)),
-      discardSession: () => { this.stopTick(); this.setState({ running: false, acc: 0, finishing: false }); },
+      discardSession: () => { this.stopTick(); this.setState({ running: false, acc: 0, finishing: false, manPend: null }); },
       saveSession: () => {
         if (!lb0) return;
-        const mins = Math.max(1, Math.round(this.secs() / 60)), to = this.state.page, finished = to >= lb0.p;
+        const mins = Math.max(1, Math.round(this.secs() / 60)), to = this.state.page, finished = to >= lb0.p, mp = this.state.manPend, past = !!mp && mp !== this.isoDay(new Date()), tsS = past ? new Date(mp + 'T20:00:00').getTime() : Date.now();
         this.stopTick();
         this.commit({
-          books: this.mapBook(lb0.id, b => ({ pg: to, min: b.min + mins, ses: [{ d: 'Hoy', m: mins, from: b.pg, to, ord: Date.now(), ts: Date.now() }].concat(b.ses),
+          books: this.mapBook(lb0.id, b => ({ pg: to, min: b.min + mins, ses: [{ d: this.dayLab(tsS), m: mins, from: b.pg, to, ord: tsS, ts: tsS }].concat(b.ses),
             st: finished ? 'leido' : b.st, fin: finished ? new Date().getMonth() + 1 : b.fin, day: finished ? new Date().getDate() : b.day, yr: finished ? new Date().getFullYear() : b.yr })),
-          running: false, acc: 0, finishing: false, todayMin: this.state.todayMin + mins
+          running: false, acc: 0, finishing: false, manPend: null, manDate: null, todayMin: this.state.todayMin + (past ? 0 : mins)
         }, finished ? '¡Has terminado «' + lb0.t + '»!' : mins + ' min y ' + Math.max(0, to - lb0.pg) + ' páginas apuntadas', finished);
       },
       showManual: !s.finishing && !s.running && secs === 0 && !!lb0,
+      manDays: [['Hoy', 0], ['Ayer', 1], ['Anteayer', 2]].map(([l, ago]) => { const iso = this.isoDay(new Date(Date.now() - ago * 86400000)), sel = (s.manDate || this.isoDay(new Date())) === iso;
+        return { l, sel, bg: sel ? th.tx : th.s2, fg: sel ? th.bg : th.tx, pick: () => this.setState({ manDate: iso }) }; }),
+      manDate: s.manDate || this.isoDay(new Date()), manMax: this.isoDay(new Date()), onManDate: e => this.setState({ manDate: e.target.value || null }),
+      manDateBd: s.manDate && s.manDate < this.isoDay(new Date(Date.now() - 2 * 86400000)) ? accent : th.line,
       manChips: [10, 20, 30, 45, 60].map(v => ({ l: v + '′', sel: mm === v, bg: mm === v ? accent : th.s2, fg: mm === v ? '#1A0E05' : th.tx, pick: () => this.setState({ manMin: v }) })),
       manMinTxt: s.manFocus && !mm ? '' : String(mm), manBd: s.manFocus ? accent : th.line,
       manDown: () => this.setState({ manMin: Math.max(0, (this.state.manMin || 0) - 5) }),
@@ -3523,11 +3633,11 @@ class Component extends DCLogic {
       onManInput: e => { const v = parseInt(String(e.target.value).replace(/\D/g, ''), 10); this.setState({ manMin: isNaN(v) ? 0 : Math.min(600, v) }); },
       manFocus: () => this.setState({ manFocus: true }), manBlur: () => this.setState({ manFocus: false }),
       manBtnBg: mm > 0 ? th.tx : th.s2, manBtnFg: mm > 0 ? th.bg : th.mu, manBtnL: mm > 0 ? 'Apuntar ' + mm + ' min' : 'Elige cuántos minutos',
-      logManual: () => { if (!(this.state.manMin > 0) || !lb0) return; this.setState({ acc: this.state.manMin * 60, finishing: true, page: Math.min(lb0.p, lb0.pg + Math.round(this.state.manMin / 60 * pace)) }); },
+      logManual: () => { if (!(this.state.manMin > 0) || !lb0) return; this.setState({ manPend: this.state.manDate || this.isoDay(new Date()), acc: this.state.manMin * 60, finishing: true, page: Math.min(lb0.p, lb0.pg + Math.round(this.state.manMin / 60 * pace)) }); },
       week, weekTotal: this.fmtMin(this.days().slice(-7).reduce((a, b) => a + b, 0)), dayGoal: s.dayGoal,
-      paceV: Math.round(pace), pagePct: lb0 && lb0.fmt === 'ebook' ? Math.round(s.page / lb0.p * 100) + ' % del ebook' : '', openPace: () => this.setState({ info: { kind: 'ritmo' } }),
+      paceV: this.paceReal() ? Math.round(this.paceReal()) : '—', pagePct: lb0 && lb0.fmt === 'ebook' ? Math.round(s.page / lb0.p * 100) + ' % del ebook' : '', openPace: () => this.setState({ info: { kind: 'ritmo' } }),
       paceEst: lb0 ? (lb0.fmt === 'ebook' ? 'Ritmo en ebook. ' : 'Ritmo en papel. ') + 'Te quedan ≈ ' + Math.max(1, Math.round((lb0.p - lb0.pg) / pace)) + ' h para acabar «' + lb0.t + '»' : 'Elige un libro y te diré cuánto tardarás',
-      paceSub: 'Papel ' + Math.round(this.pace('papel')) + ' · Ebook ' + Math.round(this.pace('ebook')) + ' pág/h · se actualiza con cada sesión',
+      paceSub: this.paceReal() ? 'Papel ' + (Math.round(this.paceReal('papel')) || '—') + ' · Ebook ' + (Math.round(this.paceReal('ebook')) || '—') + ' pág/h · se actualiza con cada sesión' : 'Aún sin datos: se calcula en cuanto apuntes tu primera sesión',
       openDg: () => this.setState({ dgOn: true, dgDraft: this.state.dayGoal, settings: false }), dgOn: s.dgOn, dgDraft: s.dgDraft, closeDg: () => this.setState({ dgOn: false }),
       dgDown: () => this.setState({ dgDraft: Math.max(5, this.state.dgDraft - 5) }), dgUp: () => this.setState({ dgDraft: Math.min(240, this.state.dgDraft + 5) }),
       dgChips: [10, 15, 20, 30, 45, 60, 90].map(v => ({ l: v + ' min', sel: s.dgDraft === v, bg: s.dgDraft === v ? accent : th.s2, fg: s.dgDraft === v ? '#1A0E05' : th.tx, pick: () => this.setState({ dgDraft: v }) })),
@@ -3727,8 +3837,9 @@ class Component extends DCLogic {
           hasRows: rated.length > 0, rowsTitle: 'Tus mejor valorados', rows: rated.slice().sort((a, b) => b.r - a.r).slice(0, 6).map((b, i) => rowB(b, this.starStr(b.r), num(b.r) + '/10', i)) }); }
       if (k === 'ritmo') { const pc = this.pace('papel'), pe = this.pace('ebook'); const sesAll = []; books.forEach(b => b.ses.forEach(x => sesAll.push({ b, x })));
         sesAll.sort((a, b2) => (b2.x.ord || 0) - (a.x.ord || 0));
-        info = Object.assign({}, base, { title: 'Tu ritmo de lectura', ic: I.clock, big: Math.round(pc) + ' pág/h',
-          sub: 'En papel lees unas ' + Math.round(pc) + ' páginas por hora y en ebook unas ' + Math.round(pe) + ' (las páginas de un ebook suelen ser más cortas, por eso se calculan aparte). Cada sesión nueva ajusta tu ritmo.',
+        const rp = this.paceReal('papel'), re2 = this.paceReal('ebook');
+        info = Object.assign({}, base, { title: 'Tu ritmo de lectura', ic: I.clock, big: rp || re2 ? Math.round(rp || re2) + ' pág/h' : '—',
+          sub: !rp && !re2 ? 'Todavía no hay sesiones con páginas. Usa el cronómetro o apunta una sesión a mano y aquí verás cuántas páginas lees por hora.' : 'En papel lees ' + (rp ? 'unas ' + Math.round(rp) : '— (aún sin datos)') + ' páginas por hora y en ebook ' + (re2 ? 'unas ' + Math.round(re2) : '— (aún sin datos)') + '. Las páginas de un ebook suelen ser más cortas, por eso se calculan aparte. Cada sesión nueva ajusta tu ritmo.',
           hasBars: sesAll.length > 0, cols: Math.max(1, Math.min(8, sesAll.length)), barsTitle: 'Páginas por hora en tus últimas sesiones',
           bars: (function (self) {
             const last = sesAll.slice(0, 8).reverse().map(({ b, x }) => ({ eb: b.fmt === 'ebook', l: String(x.d).split(' ')[0].slice(0, 4), v: x.m ? Math.round(Math.max(0, x.to - x.from) / (x.m / 60)) : 0 }));
@@ -3794,7 +3905,7 @@ class Component extends DCLogic {
       fan: leidos.slice().sort((a, b) => b.r - a.r).slice(0, 5).map((b, i) => ({ c: b.c, ink: b.ink, ct: b.t, x: 190 + i * 30, r: -14 + i * 7 })),
       wrapTitle: isTot ? 'Tu historia lectora' : 'Tu ' + Y + ' en libros', wrapKicker: isTot ? 'Resumen total' : 'Resumen anual',
       infoOn: !!info, info: info || Object.assign({}, base, { title: '', ic: '', big: '', sub: '' }), closeInfo: () => this.setState({ info: null }),
-      _w: { leidos, totalMin, pages, streak, counts, maxC, bestM, head: isTot ? 'Tu historia en libros' : 'Tu ' + Y + ' en libros' }
+      _w: { leidos, totalMin, pages, streak, counts, maxC, bestM, Y, isTot, head: isTot ? 'Tu historia en libros' : 'Tu ' + Y + ' en libros' }
     };
   }
 
@@ -3895,7 +4006,7 @@ class Component extends DCLogic {
       if (i === 0) { if (s.pkOut === 'start') { x = 520; r = 26; op = 0; } else if (s.pkOut === 'skip') { x = -520; r = -26; op = 0; } else { x = dx; r = dx / 16; if (s.pkDrag) tr = 'none'; } }
       else { ii = Math.max(0, i - Math.min(Math.abs(dx) / 200 + (s.pkOut ? 1 : 0), 1)); op = ii < 2.999 ? 1 : 0; }
       const k2 = Math.min(ii, 3);
-      return { t: b.t, a: b.a, p: b.p, c: b.c, ink: b.ink, ct: b.t, ink: b.ink, tags: (b.fmt === 'ebook' ? 'Ebook · ' : '') + gOf(b).l, est: '≈ ' + Math.max(1, Math.round(b.p / this.paceOf(b))) + ' h', x, y: (i === 0 ? 0 : k2 * 18).toFixed(1), r: r.toFixed(2), sc: (i === 0 ? 1 : 1 - k2 * 0.06).toFixed(3), op, tr, zi: 50 - i,
+      return { t: b.t, a: b.a, p: b.p, c: b.c, ink: b.ink, ct: b.t, ink: b.ink, tags: (b.fmt === 'ebook' ? 'Ebook · ' : '') + gOf(b).l, est: this.paceReal() ? '≈ ' + Math.max(1, Math.round(b.p / this.paceOf(b))) + ' h' : '', x, y: (i === 0 ? 0 : k2 * 18).toFixed(1), r: r.toFixed(2), sc: (i === 0 ? 1 : 1 - k2 * 0.06).toFixed(3), op, tr, zi: 50 - i,
         startOp: i === 0 ? Math.max(0, Math.min(1, dx / 90)).toFixed(2) : 0, skipOp: i === 0 ? Math.max(0, Math.min(1, -dx / 90)).toFixed(2) : 0 };
     });
     const decide = kind => {
@@ -3929,14 +4040,15 @@ class Component extends DCLogic {
     const wi = s.wrapped;
     const topB = W.leidos.slice().sort((a, b) => b.r - a.r)[0] || books[0] || { id: '_', t: 'Sin libro', a: '', p: 1, c: '#2A2622', ink: '#F3EEE6', st: 'quiero', r: 0, fin: 0, day: 0, yr: 0, pg: 0, min: 0, g: 'novela', rev: '', reread: false, spoil: false, ses: [], fmt: 'papel', notes: [], loan: null };
     const wq = allN.filter(x => x.n.kind === 'cita').sort((a, b) => b.n.txt.length - a.n.txt.length)[0];
-    const wrSlides = [{ bg: '#1D3557', fg: '#F3F7FF' }, { bg: accent, fg: '#1A0E05' }, { bg: topB.c, fg: topB.ink }, { bg: '#E9C46A', fg: '#2A2118' }, { bg: wq ? wq.b.c : '#264653', fg: wq ? wq.b.ink : '#E9F5F2' }];
+    const wEmpty = !W.leidos.length;
+    const wrSlides = wEmpty ? [{ bg: '#1D3557', fg: '#F3F7FF' }] : [{ bg: '#1D3557', fg: '#F3F7FF' }, { bg: accent, fg: '#1A0E05' }, { bg: topB.c, fg: topB.ink }, { bg: '#E9C46A', fg: '#2A2118' }, { bg: '#2F5D50', fg: '#F1E9D8' }, { bg: wq ? wq.b.c : '#264653', fg: wq ? wq.b.ink : '#E9F5F2' }];
     const palette = [accent, '#D1495B', '#E9C46A', '#2F5D50', '#6EA8FF', '#F3EEE6'];
 
     // pestañas
     const tabDefs = [
       ['biblioteca', 'Biblioteca', 'M4 4h4v16H4zM10 4h4v16h-4zM15.5 5.2l3.8-1 3 15.4-3.8 1z', ['biblioteca']],
-      ['leer', 'Leer', 'M2 6c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1v13c-3-1.5-6.5-1.5-10 1-3.5-2.5-7-2.5-10-1zM12 7v14', ['leer']],
       ['resenas', 'Reseñas', 'M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z', ['resenas']],
+      ['leer', 'Leer', 'M2 6c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1v13c-3-1.5-6.5-1.5-10 1-3.5-2.5-7-2.5-10-1zM12 7v14', ['leer']],
       ['citas', 'Citas', 'M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6', ['citas']],
       ['stats', 'Diario', 'M4 20V10M10 20V4M16 20v-7M22 20H2', ['stats', 'logros']]
     ];
@@ -3946,7 +4058,7 @@ class Component extends DCLogic {
     const defaultQ = s.screen === 'ficha' ? fr : (books.find(b => b.id === s.leerId && b.st === 'leyendo') || books.find(b => b.st === 'leyendo') || fr);
 
     return {
-      tabs: tabDefs.map(([k, l, ic, on]) => { const cur = on.indexOf(scr) >= 0; return { l, ic, cur: cur ? 'page' : 'false', fg: cur ? th.tx : th.mu, pill: cur ? accent + '33' : 'transparent', go: () => this.setState({ screen: k }) }; }),
+      tabs: tabDefs.map(([k, l, ic, on]) => { const cur = on.indexOf(scr) >= 0; const big = k === 'leer'; return { l, ic, cur: cur ? 'page' : 'false', fg: cur ? th.tx : th.mu, pill: big ? accent : cur ? accent + '33' : 'transparent', w: big ? 60 : 52, h: big ? 60 : 30, rad: big ? 30 : 15, mt: big ? -26 : 0, sh: big ? '0 10px 22px rgba(0,0,0,0.38), 0 0 0 5px ' + th.nav : 'none', icc: big ? '#1A0E05' : 'currentColor', isz: big ? 28 : 22, go: () => this.setState({ screen: k }) }; }),
       showFab: ['biblioteca', 'ficha', 'citas'].indexOf(s.screen) >= 0,
       openQSDefault: () => this.openQS(defaultQ.id, defaultQ.st === 'leyendo' ? defaultQ.pg : ''),
 
@@ -4076,8 +4188,10 @@ class Component extends DCLogic {
       genresOn: s.genresOn, openGenres: () => this.setState({ genresOn: true }), closeGenres: () => this.setState({ genresOn: false }),
       genreRows: s.genres.map(g => ({ l: g.l, c: g.c, ink: g.ink, ct: g.t, n: books.filter(b => b.g === g.id).length + ' libros', open: () => this.setState({ genresOn: false, info: { kind: 'genero', key: g.id } }) })),
       genreInput: s.genreInput, onGenreInput: e => this.setState({ genreInput: e.target.value }),
-      genreColors: ['#8FD6B4', '#F5A3D0', '#C9D2DC', '#F08A8A', '#E0A86E', '#F2C14E', '#B8A6F5', '#8FB8F0'].map((cc, i) => ({ c: cc, n: i + 1, sel: s.genreColor === cc, ring: s.genreColor === cc ? th.tx : 'transparent', pick: () => this.setState({ genreColor: cc }) })),
-      addGenre: () => { const l = this.state.genreInput.trim(); if (!l) return; this.commit({ genres: this.state.genres.concat([{ id: 'g' + Date.now(), l, c: this.state.genreColor }]), genreInput: '' }, 'Estantería «' + l + '» creada'); },
+      genreColors: this.freeColors(s.genres).map((cc, i) => { const on = this.shelfColor() === cc; return { c: cc, n: i + 1, sel: on, ring: on ? th.tx : 'transparent', pick: () => this.setState({ genreColor: cc }) }; }),
+      gWheelRing: this.freeColors(s.genres).indexOf(this.shelfColor()) < 0 ? th.tx : th.s1, gWheelDot: this.shelfColor(), genreColorV: this.shelfColor(),
+      pickGenreColor: e => this.setState({ genreColor: String(e.target.value).toUpperCase() }),
+      addGenre: () => { const l = this.state.genreInput.trim(); if (!l) return; const cc = this.shelfColor(); this.commit({ genres: this.state.genres.concat([{ id: 'g' + Date.now(), l, c: cc }]), genreInput: '', genreColor: null }, 'Estantería «' + l + '» creada'); },
 
       // ajustes
       settings: s.settings, openSettings: () => this.setState({ settings: true }), closeSettings: () => this.setState({ settings: false }),
@@ -4094,19 +4208,26 @@ class Component extends DCLogic {
 
       // wrapped
       openWrapped: () => this.setState({ wrapped: 0 }), closeWrapped: () => this.setState({ wrapped: -1 }),
-      wrappedOn: wi >= 0, wr: wrSlides[Math.max(0, wi)] || wrSlides[0], w0: wi === 0, w1: wi === 1, w2: wi === 2, w3: wi === 3, w4: wi === 4,
+      wrappedOn: wi >= 0, wr: wrSlides[Math.max(0, wi)] || wrSlides[0], wEmpty: wEmpty && wi >= 0, w0: !wEmpty && wi === 0, w1: !wEmpty && wi === 1, w2: !wEmpty && wi === 2, w3: !wEmpty && wi === 3, wN: !wEmpty && wi === 4, w4: !wEmpty && wi === 5,
       wrBars: wrSlides.map((_, i) => ({ op: i <= wi ? 1 : 0.3 })),
-      wrNext: () => { const n = this.state.wrapped + 1; this.setState({ wrapped: n >= 5 ? -1 : n }); }, wrPrev: () => this.setState({ wrapped: Math.max(0, this.state.wrapped - 1) }),
+      wrNext: () => { const n = this.state.wrapped + 1; this.setState({ wrapped: n >= wrSlides.length ? -1 : n }); }, wrPrev: () => this.setState({ wrapped: Math.max(0, this.state.wrapped - 1) }),
       wrPagesTxt: W.pages.toLocaleString('es-ES') + ' páginas en total.', wrapHead: W.head,
-      wrMonths: 'EFMAMJJASOND'.split('').map((l, i) => ({ l, dl: (i * 0.04).toFixed(2), wh: W.counts[i] ? 20 + W.counts[i] / W.maxC * 180 : 6, wop: i + 1 === W.bestM ? 1 : 0.4 })),
+      wrMonths: W.isTot ? this.yearBuckets(W.leidos) : 'EFMAMJJASOND'.split('').map((l, i) => ({ l, dl: (i * 0.04).toFixed(2), wh: W.counts[i] ? 20 + W.counts[i] / W.maxC * 180 : 6, wop: i + 1 === W.bestM ? 1 : 0.4 })),
       wrSpines: W.leidos.slice().sort((a, b) => a.fin - b.fin).map((b, i) => ({ c: b.c, ink: b.ink, ct: b.t, w: Math.round(14 + b.p / 45), h: 110 + ((b.p * 7) % 60), dl: (i * 0.05).toFixed(2) })),
-      wrHours: Math.round(W.totalMin / 60), wrMovies: Math.round(W.totalMin / 110), streak: W.streak,
-      wrTop: { c: topB.c, ink: topB.ink, ct: topB.t, ink: topB.ink, t: topB.t, a: topB.a, stars: this.starStr(topB.r) + ' ' + this.num(topB.r) + '/10' },
-      wrMonth: this.mon(W.bestM).charAt(0).toUpperCase() + this.mon(W.bestM).slice(1),
-      wrMonthTxt: 'Terminaste ' + W.maxC + (W.maxC === 1 ? ' libro' : ' libros') + '. Ese mes no soltaste el libro.',
+      wrHours: W.totalMin < 60 ? W.totalMin : Math.round(W.totalMin / 60), wrHoursU: W.totalMin < 60 ? (W.totalMin === 1 ? 'minuto.' : 'minutos.') : (Math.round(W.totalMin / 60) === 1 ? 'hora.' : 'horas.'), wrMovies: Math.round(W.totalMin / 110), streak: W.streak,
+      wrTop: { c: topB.c, ink: topB.ink, ct: topB.t, ink: topB.ink, t: topB.t, a: topB.a, stars: topB.r ? this.starStr(topB.r) + ' ' + this.num(topB.r) + '/10' : 'Sin puntuar todavía' },
+      wrMonth: W.isTot ? String(this.bestYear(W.leidos).y) : this.mon(W.bestM).charAt(0).toUpperCase() + this.mon(W.bestM).slice(1),
+      wrMonthTxt: W.isTot ? 'Ese año terminaste ' + this.bestYear(W.leidos).n + (this.bestYear(W.leidos).n === 1 ? ' libro' : ' libros') + '. Tu año más lector hasta ahora.' : 'Terminaste ' + W.maxC + (W.maxC === 1 ? ' libro' : ' libros') + '. Ese mes no soltaste el libro.',
       months_w: null,
       wrQuote: wq ? { txt: wq.n.txt, t: wq.b.t } : { txt: 'Aún no has guardado citas.', t: '' },
       readCountW: W.leidos.length,
+      wrTopHead: W.isTot ? 'Tu libro favorito' : 'Tu libro del año', wrMonthHead: W.isTot ? 'Tu año más lector' : 'Tu mes más lector',
+      wrEndL: W.isTot ? 'Seguir leyendo' : 'A por ' + (Number(W.Y) + 1),
+      wrMoviesTxt: W.totalMin >= 165 ? 'Eso es como ver ' + Math.round(W.totalMin / 110) + ' películas seguidas. Pero mejor.' : W.totalMin ? 'Cada minuto cuenta: sigue apuntando tus sesiones y verás crecer este número.' : 'Aún no hay registros de tiempo: usa el cronómetro o apunta tus sesiones a mano en Leer.',
+      wrBestTxt: this.realBestStreak() ? 'Tu mejor racha: ' + this.realBestStreak() + (this.realBestStreak() === 1 ? ' día' : ' días seguidos') + ' leyendo.' : 'Tu racha empezará el primer día que apuntes una sesión.',
+      wEmptyTxt: W.totalMin ? 'Llevas ' + this.fmtMin(W.totalMin) + ' de lectura registradas, pero aún no has terminado ningún libro. Cuando acabes el primero, aquí verás tu resumen.' : 'Cuando termines libros o apuntes tus sesiones de lectura, aquí verás tu resumen: libros, horas, tu favorito, tus rachas y mucho más.',
+      wrNumHead: W.isTot ? 'Toda tu actividad' : 'Tu ' + W.Y + ' en números', wrNums: this.wrapNums(W, books, c.gOf),
+
 
       fly: s.fly || { c: th.s2, ink: th.tx, t: '', cls: '', l: '' }, flyOn: !!s.fly,
       confetti: s.confetti, pieces: Array.from({ length: 34 }, (_, i) => ({ x: (i * 37) % 100, w: 6 + (i % 3) * 2, h: 10 + (i % 4) * 3, c: palette[i % 6], d: (1.4 + (i % 5) * 0.18).toFixed(2), dl: ((i % 10) * 0.06).toFixed(2) })),
